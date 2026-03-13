@@ -19,10 +19,16 @@ def sw():
 def draws():
     try:
         resp = requests.get(
-            "https://euromillions.api.pedromealha.dev/v1/draws", timeout=30
+            "https://euromillions.api.pedromealha.dev/v1/draws", timeout=60
         )
         resp.raise_for_status()
-        return jsonify(resp.json())
+        all_draws = resp.json()
+        # Envia apenas numbers e stars — elimina prizes e outros campos desnecessários
+        slim = [
+            {"numbers": d["numbers"], "stars": d["stars"], "date": d["date"]}
+            for d in all_draws
+        ]
+        return jsonify(slim)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -39,7 +45,7 @@ def get_local_ip():
 if __name__ == "__main__":
     ip = get_local_ip()
     print("\n" + "=" * 52)
-    print("  ★  Euromilhões — Web App  ★")
+    print("  ***  Euromilhoes - Web App  ***")
     print("=" * 52)
     print(f"  Local:      http://localhost:5000")
     print(f"  Telemóvel:  http://{ip}:5000")
